@@ -1,0 +1,13 @@
+# Pinned so the whole team trains on identical versions.
+# If a pin will not install on your Python, install the latest and re-freeze:
+#   pip freeze > requirements.txt
+pandas==2.2.3
+numpy==2.1.3
+scikit-learn==1.5.2
+lightgbm==4.5.0
+matplotlib==3.9.2
+seaborn==0.13.2
+shap==0.46.0
+streamlit==1.40.1
+pyarrow==17.0.0
+kaggle==1.6.17

@@ -1,0 +1,17 @@
+data/raw/*
+data/processed/*
+!data/README.md
+!data/**/.gitkeep
+
+models/*.pkl
+models/*.joblib
+models/*.txt
+
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.env
+.DS_Store
+*.log

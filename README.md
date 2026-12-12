@@ -97,4 +97,9 @@ Howard, Balbach, Miller, Haberl, Gowri, Dane. *ASHRAE - Great Energy Predictor I
 
 ## Team
 
-Names here.
+| Name | Responsibility | Status |
+| --- | --- | --- |
+| Zeinab Mahrous | 01 Problem and data understanding, 02 Cleaning, 03 EDA | In progress |
+| Omar Hossam | 04 Preprocessing, 05 Models | Planned |
+| Sohaila Mohamed | 06 Evaluation, 07 Explainable AI | Planned |
+| Rania Ahmed | 08 Application and deployment | Planned |

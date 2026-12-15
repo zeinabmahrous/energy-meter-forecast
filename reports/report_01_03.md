@@ -82,9 +82,15 @@ and 1.96x in August; hot water and steam do the mirror image; electricity stays 
 1.07x. A single seasonal curve for all four meters would be wrong for at least two of them.
 
 **Cooling responds to heat, electricity barely does.** Chilled water at 26 C or above runs at
-2.31x its 10-18 C level at hot sites and 2.33x elsewhere, which confirms H1 for cooling. Electricity
-runs at 1.04x at hot sites against 1.21x elsewhere, so the response is not a heat response at all
-in the way it is for cooling.
+**3.10x** its 10-18 C level at hot sites and **3.16x** elsewhere, which confirms H1 for cooling.
+Electricity runs at **1.13x** at hot sites against **1.33x** elsewhere, so its response is a
+fraction of the cooling response.
+
+These are the numbers after the weather was aligned to local time. Before the shift the same
+measurement gave 2.31x for chilled water: a 4-to-7 hour clock error flattens a real physical
+relationship into a weak one, without ever producing an error message. That gap is the clearest
+evidence in the project that the alignment decision mattered, and it is worth one sentence in the
+presentation.
 
 **The daily shape moves with the season.** Hour of day alone does not describe a day: the hourly
 profile shifts across months, so hour must be crossed with month or day of year.

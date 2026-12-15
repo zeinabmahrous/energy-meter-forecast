@@ -116,7 +116,7 @@ EDA, in the order the findings matter:
 
 - Consumption is concentrated: the ten largest series hold most of the energy, so RMSE and MAE are dominated by a handful of series and are always reported next to RMSLE.
 - Chilled water is seasonal (0.29x in January, 1.96x in August of its own average). Hot water and steam are seasonal in the opposite direction. Electricity is nearly flat, 0.94x to 1.07x.
-- Cooling responds to heat: chilled water runs at 2.31x its mild-weather level above 26 C. Electricity barely responds, 1.04x at hot sites against 1.21x elsewhere.
+- Cooling responds to heat: chilled water runs at **3.10x** its mild-weather level (10-18 C) above 26 C at hot sites and **3.16x** elsewhere. Electricity responds far more weakly, **1.13x** at hot sites against **1.33x** elsewhere. Both figures are measured after the weather was aligned to local time; before the shift the cooling response looked like 2.31x, which is how much a 4-to-7 hour clock error flattens a real relationship.
 - Weekends run at about 84% of the weekday electricity level, and the effect is meter-specific.
 - Some sites share a weather station (0 and 8, 7 and 11), and some weather columns do not exist for whole sites, so they cannot be interpolated.
 - Zero rates run from 4.4% on electricity to 26.9% on hot water, and they follow the season, which is why zeros are modelled rather than deleted.

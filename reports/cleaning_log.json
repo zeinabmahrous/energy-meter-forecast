@@ -1,0 +1,268 @@
+{
+  "generated": "2026-12-15",
+  "params": {
+    "min_zero_run_electric": 24,
+    "outlier_z": 8.0,
+    "max_weather_gap": 6
+  },
+  "steps": {
+    "duplicates_removed": 0,
+    "negatives_removed": 0,
+    "kbtu_rows_converted": 908409,
+    "electric_outage_rows_removed": 469506,
+    "outlier_rows_flagged": 89728,
+    "rows_final": 19746594
+  },
+  "scope": {
+    "rows_raw": 20216100,
+    "buildings": 1449,
+    "series": 2380,
+    "sites": 16,
+    "start": "2016-01-01",
+    "end": "2016-12-31",
+    "days": 366
+  },
+  "rows_by_meter": {
+    "electricity": 12060910,
+    "chilledwater": 4182440,
+    "steam": 2708713,
+    "hotwater": 1264037
+  },
+  "zero_rate_by_meter": {
+    "electricity": 4.395762840449021,
+    "chilledwater": 15.6966746683754,
+    "steam": 12.80903513956628,
+    "hotwater": 26.925082098071496
+  },
+  "skew": {
+    "raw": 104.81132507324219,
+    "log1p": -0.2753768563270569
+  },
+  "missing_hours_pct": 2.428832426981986,
+  "outage_sensitivity": {
+    "12": 500488,
+    "24": 469506,
+    "48": 444125,
+    "72": 433695,
+    "168": 409011
+  },
+  "outage_by_site": {
+    "0": 335240,
+    "2": 6137,
+    "3": 925,
+    "4": 27,
+    "5": 3576,
+    "7": 12511,
+    "8": 26553,
+    "9": 20481,
+    "10": 26,
+    "12": 630,
+    "13": 19549,
+    "14": 35120,
+    "15": 8731
+  },
+  "weather_missing_before": {
+    "air_temperature": 0.03934951671639015,
+    "cloud_coverage": 49.48952945132465,
+    "dew_temperature": 0.08084537070821976,
+    "precip_depth_1_hr": 35.97905174819171,
+    "sea_level_pressure": 7.596603063538737,
+    "wind_direction": 4.484414014151517,
+    "wind_speed": 0.21749551057786554
+  },
+  "weather_missing_after": {
+    "air_temperature": 0.14443875227686703,
+    "cloud_coverage": 27.307462431693992,
+    "dew_temperature": 0.14657331511839708,
+    "precip_depth_1_hr": 36.35943192167577,
+    "sea_level_pressure": 6.712488615664845,
+    "wind_direction": 0.15795765027322406,
+    "wind_speed": 0.14515027322404372
+  },
+  "tz_diagnostic": {
+    "0": 15,
+    "1": 14,
+    "2": 16,
+    "3": 16,
+    "4": 15,
+    "5": 14,
+    "6": 16,
+    "7": 16,
+    "8": 15,
+    "9": 16,
+    "10": 15,
+    "11": 16,
+    "12": 14,
+    "13": 16,
+    "14": 16,
+    "15": 16
+  },
+  "tz_check": {
+    "0": {
+      "offset_h": 4,
+      "peak_raw": 19,
+      "peak_local": 15
+    },
+    "1": {
+      "offset_h": 0,
+      "peak_raw": 14,
+      "peak_local": 14
+    },
+    "2": {
+      "offset_h": 7,
+      "peak_raw": 23,
+      "peak_local": 16
+    },
+    "3": {
+      "offset_h": 4,
+      "peak_raw": 20,
+      "peak_local": 16
+    },
+    "4": {
+      "offset_h": 7,
+      "peak_raw": 22,
+      "peak_local": 15
+    },
+    "5": {
+      "offset_h": 0,
+      "peak_raw": 14,
+      "peak_local": 14
+    },
+    "6": {
+      "offset_h": 4,
+      "peak_raw": 20,
+      "peak_local": 16
+    },
+    "7": {
+      "offset_h": 4,
+      "peak_raw": 20,
+      "peak_local": 16
+    },
+    "8": {
+      "offset_h": 4,
+      "peak_raw": 19,
+      "peak_local": 15
+    },
+    "9": {
+      "offset_h": 5,
+      "peak_raw": 21,
+      "peak_local": 16
+    },
+    "10": {
+      "offset_h": 7,
+      "peak_raw": 22,
+      "peak_local": 15
+    },
+    "11": {
+      "offset_h": 4,
+      "peak_raw": 20,
+      "peak_local": 16
+    },
+    "12": {
+      "offset_h": 0,
+      "peak_raw": 14,
+      "peak_local": 14
+    },
+    "13": {
+      "offset_h": 5,
+      "peak_raw": 21,
+      "peak_local": 16
+    },
+    "14": {
+      "offset_h": 4,
+      "peak_raw": 20,
+      "peak_local": 16
+    },
+    "15": {
+      "offset_h": 4,
+      "peak_raw": 20,
+      "peak_local": 16
+    }
+  },
+  "climate": {
+    "0": {
+      "min": 1.7,
+      "mean": 22.831890660592254,
+      "max": 36.1
+    },
+    "1": {
+      "min": -3.9,
+      "mean": 11.700472449908926,
+      "max": 32.9
+    },
+    "2": {
+      "min": 2.2,
+      "mean": 24.95082602255896,
+      "max": 47.2
+    },
+    "3": {
+      "min": -10.6,
+      "mean": 15.529561503416856,
+      "max": 37.8
+    },
+    "4": {
+      "min": 1.1,
+      "mean": 15.24209866697049,
+      "max": 35.0
+    },
+    "5": {
+      "min": -3.0,
+      "mean": 10.852788216983638,
+      "max": 30.0
+    },
+    "6": {
+      "min": -13.3,
+      "mean": 15.133257403189067,
+      "max": 37.2
+    },
+    "7": {
+      "min": -28.8,
+      "mean": 7.740481352248026,
+      "max": 33.9
+    },
+    "8": {
+      "min": 1.7,
+      "mean": 22.831890660592254,
+      "max": 36.1
+    },
+    "9": {
+      "min": -5.0,
+      "mean": 21.369136575919807,
+      "max": 39.4
+    },
+    "10": {
+      "min": -16.7,
+      "mean": 11.67094937168215,
+      "max": 37.2
+    },
+    "11": {
+      "min": -28.8,
+      "mean": 7.740481352248026,
+      "max": 33.9
+    },
+    "12": {
+      "min": -4.8,
+      "mean": 9.830885276454753,
+      "max": 26.0
+    },
+    "13": {
+      "min": -28.9,
+      "mean": 9.886877776512131,
+      "max": 35.6
+    },
+    "14": {
+      "min": -15.6,
+      "mean": 13.27096480236929,
+      "max": 35.6
+    },
+    "15": {
+      "min": -23.9,
+      "mean": 9.355689025342144,
+      "max": 33.9
+    }
+  },
+  "buildings_missing": {
+    "year_built": 53.41614906832298,
+    "floor_count": 75.50034506556246
+  }
+}

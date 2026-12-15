@@ -1,0 +1,14 @@
+# Install once with:  pre-commit install
+# Keeps notebook outputs and formatting noise out of commits, so a diff shows
+# what changed instead of a thousand re-rendered cells.
+repos:
+  - repo: https://github.com/kynan/nbstripout
+    rev: 0.7.1
+    hooks:
+      - id: nbstripout
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.5.0
+    hooks:
+      - id: ruff
+        args: [--fix]

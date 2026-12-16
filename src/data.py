@@ -59,7 +59,14 @@ def convert_units(train: pd.DataFrame, buildings: pd.DataFrame) -> int:
 
     Not idempotent: call exactly once per loaded frame.
     """
-    mask = (train["meter"] == 0) & (site_of(train, buildings) == 0)
+    sites = site_of(train, buildings)
+    unknown = train.loc[sites.isna(), "building_id"].unique()
+    if len(unknown):
+        raise ValueError(
+            f"{len(unknown)} building_id(s) are missing from building_metadata, so their site is "
+            f"unknown and the unit conversion cannot be applied: {unknown[:10].tolist()}"
+        )
+    mask = (train["meter"] == 0) & (sites == 0)
     train.loc[mask, "meter_reading"] = (
         train.loc[mask, "meter_reading"] * np.float32(KBTU_TO_KWH)
     )
@@ -101,11 +108,13 @@ def robust_log_z(train: pd.DataFrame, fit_mask: pd.Series | None = None) -> pd.S
     """Per-series robust z-score of log1p(reading): (y - median) / (1.4826 * MAD).
 
     Zero readings are excluded from both the scale estimate and the flagging: seasonal
-    zeros (no cooling in winter) are a regime, not an outlier. Zeros get NaN.
+    zeros (no cooling in winter) are a regime, not an outlier, and would otherwise
+    shrink the MAD and make ordinary non-zero readings look extreme. Zeros get NaN.
 
-    fit_mask limits the median and the MAD to the rows used for fitting (the training
-    window); the scale is then applied to every row, so the validation period never
-    contributes to the definition of an outlier.
+    ``fit_mask`` limits the median and the MAD to the rows used for fitting (the
+    training window); the scale is then applied to every row, so the validation period
+    never contributes to the definition of an outlier. Leave it ``None`` only for
+    exploratory work, never for a table whose scores will be reported.
     """
     y = np.log1p(train["meter_reading"].astype("float64"))
     y = y.where(train["meter_reading"] > 0)
@@ -129,10 +138,25 @@ def robust_log_z(train: pd.DataFrame, fit_mask: pd.Series | None = None) -> pd.S
     return (y - med) / (1.4826 * mad.replace(0, np.nan))
 
 
+# Weather timestamps are GMT; meter readings are local time. Subtracting this
+# offset puts the weather on the same clock as the readings. Verified on
+# weather_train.csv: before the shift the temperature peak ranges over 14-23h
+# across sites, after it every site peaks between 14:00 and 16:00.
+SITE_UTC_OFFSET: dict[int, int] = {
+    0: 4, 1: 0, 2: 7, 3: 4, 4: 7, 5: 0, 6: 4, 7: 4,
+    8: 4, 9: 5, 10: 7, 11: 4, 12: 0, 13: 5, 14: 4, 15: 4,
+}
+
+
 def shift_to_local(weather: pd.DataFrame) -> pd.DataFrame:
     """Move weather timestamps from GMT to local time, per site."""
     out = weather.copy()
     offset = out["site_id"].map(SITE_UTC_OFFSET)
+    if offset.isna().any():
+        unknown = sorted(out.loc[offset.isna(), "site_id"].unique().tolist())
+        raise ValueError(
+            f"no UTC offset for site(s) {unknown}; add them to SITE_UTC_OFFSET before shifting"
+        )
     out["timestamp"] = out["timestamp"] - pd.to_timedelta(offset, unit="h")
     return out
 

@@ -97,29 +97,36 @@ def zero_run_lengths(
     return out
 
 
-def robust_log_z(train: pd.DataFrame) -> pd.Series:
+def robust_log_z(train: pd.DataFrame, fit_mask: pd.Series | None = None) -> pd.Series:
     """Per-series robust z-score of log1p(reading): (y - median) / (1.4826 * MAD).
 
     Zero readings are excluded from both the scale estimate and the flagging: seasonal
-    zeros (no cooling in winter) are a regime, not an outlier, and would otherwise
-    shrink the MAD and make ordinary non-zero readings look extreme. Zeros get NaN.
+    zeros (no cooling in winter) are a regime, not an outlier. Zeros get NaN.
+
+    fit_mask limits the median and the MAD to the rows used for fitting (the training
+    window); the scale is then applied to every row, so the validation period never
+    contributes to the definition of an outlier.
     """
     y = np.log1p(train["meter_reading"].astype("float64"))
     y = y.where(train["meter_reading"] > 0)
     keys = [train["building_id"], train["meter"]]
-    med = y.groupby(keys).transform("median")
-    mad = (y - med).abs().groupby(keys).transform("median")
+
+    if fit_mask is None:
+        med = y.groupby(keys).transform("median")
+        mad = (y - med).abs().groupby(keys).transform("median")
+    else:
+        fit = y.where(fit_mask)
+        frame = pd.DataFrame(
+            {"building_id": train["building_id"], "meter": train["meter"], "y": fit}
+        )
+        stats = frame.groupby(["building_id", "meter"])["y"].agg(
+            med="median", mad=lambda s: (s - s.median()).abs().median()
+        )
+        idx = pd.MultiIndex.from_arrays(keys, names=["building_id", "meter"])
+        med = pd.Series(stats["med"].reindex(idx).to_numpy(), index=train.index)
+        mad = pd.Series(stats["mad"].reindex(idx).to_numpy(), index=train.index)
+
     return (y - med) / (1.4826 * mad.replace(0, np.nan))
-
-
-# Weather timestamps are GMT; meter readings are local time. Subtracting this
-# offset puts the weather on the same clock as the readings. Verified on
-# weather_train.csv: before the shift the temperature peak ranges over 14-23h
-# across sites, after it every site peaks between 14:00 and 16:00.
-SITE_UTC_OFFSET: dict[int, int] = {
-    0: 4, 1: 0, 2: 7, 3: 4, 4: 7, 5: 0, 6: 4, 7: 4,
-    8: 4, 9: 5, 10: 7, 11: 4, 12: 0, 13: 5, 14: 4, 15: 4,
-}
 
 
 def shift_to_local(weather: pd.DataFrame) -> pd.DataFrame:

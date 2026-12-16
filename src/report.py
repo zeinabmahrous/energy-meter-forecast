@@ -42,6 +42,8 @@ def render_report(log: dict) -> str:
         f">= {p['min_zero_run_electric']} h and were removed as suspected meter outages.")
     add(f"- **{st['outlier_rows_flagged']:,}** rows are flagged as statistical outliers "
         f"(abs(robust z) > {p['outlier_z']}) but **kept**.")
+    add("- The outlier scale (median and MAD, per series) is fitted on the training window only, "
+        "so the validation period does not inform the flag.")
     add("- The target was never imputed.")
     add("")
 
@@ -95,7 +97,7 @@ def render_report(log: dict) -> str:
              "A building does not use exactly zero electricity for days; it is a recording fault."],
             ["Other zeros", "Keep (chilled water, steam, hot water)", "0",
              "Seasonal zeros are real: no cooling in winter, no heating in summer."],
-            ["Outliers", f"Flag abs(robust z) > {p['outlier_z']}, keep", f"{st['outlier_rows_flagged']:,}",
+            ["Outliers", f"Flag abs(robust z) > {p['outlier_z']}, keep (scale fitted on the train window)", f"{st['outlier_rows_flagged']:,}",
              "Test data will contain spikes too; removing them would flatter the score."],
             ["Weather gaps", f"Fill <= {p['max_weather_gap']} h only", "see section 4",
              "Short gaps are sensor dropouts; long gaps are unknown and stay NaN."],
@@ -133,6 +135,12 @@ def render_report(log: dict) -> str:
             for c in log["weather_missing_before"]]
     add(_table(["Column", "Before", "After"], rows))
     add("")
+    add("Missingness rises for the continuous weather columns after cleaning because each site is "
+        "put on a complete hourly grid: the grid adds rows the raw file never had, and those new "
+        "edge hours stay NaN. The share is a share of a larger table, not evidence that cleaning "
+        "destroyed data. `cloud_coverage` falls because it is forward filled; those are filled "
+        "values, not measured ones, and the column should not be treated as a strong feature.")
+    add("")
     add("### Building metadata")
     add("")
     add(_table(["Column", "Missing"], [[c, _pct(v)] for c, v in log["buildings_missing"].items()]))
@@ -151,12 +159,15 @@ def render_report(log: dict) -> str:
                 for s, v in tz.items()]
         add(_table(["Site", "UTC offset", "Peak hour, raw", "Peak hour, shifted"], rows))
         add("")
-        add("Weather timestamps are GMT and meter readings are local, so each site is shifted by its "
-            "documented UTC offset inside `clean_weather`, before the merge with the meter readings. The "
-            "table above is the evidence for that decision, not the documentation behind it: ground "
-            "temperature peaks at 14:00-16:00 local time, and after the shift every site lands in that "
-            "band, against a nine-hour spread before it. A wrong offset table would push sites out of the "
-            "window rather than pull all of them into it.")
+        add("Weather timestamps are GMT and meter readings are local, so each site is shifted by a "
+            "single fixed UTC offset inside `clean_weather`, before the merge with the meter readings. "
+            "The value used is the one that holds during daylight-saving time, which covers most of "
+            "this record, so the winter months carry a residual error of about one hour; a site that "
+            "does not observe daylight saving keeps its standard offset. The table above is the "
+            "evidence for the decision, not the documentation behind it: ground temperature peaks at "
+            "14:00-16:00 local time, and after the shift every site lands in that band, against a "
+            "nine-hour spread before it. A wrong offset table would push sites out of the window "
+            "rather than pull all of them into it.")
     else:
         rows = [[s, f"{h}:00"] for s, h in log["tz_diagnostic"].items()]
         add(_table(["Site", "Hour of mean temperature peak"], rows))

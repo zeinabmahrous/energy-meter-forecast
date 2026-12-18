@@ -69,8 +69,8 @@ def add_time_features(df: pd.DataFrame) -> pd.DataFrame:
     ts = out[TIME_COL].dt
 
     hour = ts.hour.astype("int8")
-    dayofweek = ts.dayofweek.astype("int8")
-    dayofyear = ts.dayofyear.astype("int16")
+    dayofweek = ts.day_of_week.astype("int8")
+    dayofyear = ts.day_of_year.astype("int16")
 
     out["hour"] = hour
     out["dayofweek"] = dayofweek

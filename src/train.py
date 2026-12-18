@@ -122,7 +122,7 @@ def group_mean_baseline_predict(baseline: dict[str, Any], X_val: pd.DataFrame) -
     keys = pd.MultiIndex.from_arrays(
         [X_val["primary_use"].astype(str), X_val["hour"].to_numpy()]
     )
-    preds = baseline["group_means"].reindex(keys).to_numpy(dtype=np.float64)
+    preds = baseline["group_means"].reindex(keys).to_numpy(dtype=np.float64, copy=True)
     missing = np.isnan(preds)
     if missing.any():
         hour_fallback = X_val["hour"].map(baseline["hour_means"]).to_numpy(dtype=np.float64)

@@ -18,7 +18,6 @@ from src.features import (  # noqa: E402
     build_features,
     feature_changelog_df,
     get_feature_columns,
-    make_lgbm_preprocessor,
     make_sklearn_preprocessor,
     split_X_y_groups,
 )
@@ -113,22 +112,6 @@ def test_sklearn_preprocessor_imputes_scales_and_handles_unknown_categories():
     Xt_val = prep.transform(X.iloc[2:])
     assert not np.isnan(Xt_val).any()
     assert Xt_val.shape[1] == Xt_train.shape[1]
-
-
-def test_lgbm_preprocessor_preserves_nans_and_encodes_unseen_as_minus_one():
-    X, _, _ = split_X_y_groups(build_features(_sample_frame()))
-    num_cols, cat_cols = get_feature_columns(X)
-
-    prep = make_lgbm_preprocessor(num_cols, cat_cols)
-    prep.fit(X.iloc[:2])
-    Xt_val = prep.transform(X.iloc[2:])
-
-    # Preserves original column names and keeps numeric NaNs intact
-    assert list(Xt_val.columns) == num_cols + cat_cols
-    assert np.isnan(Xt_val["air_temperature"].iloc[0])
-    # Unseen category ("Office") and unseen site (2) safely map to -1
-    assert Xt_val["primary_use"].iloc[0] == -1
-    assert Xt_val["site_id"].iloc[0] == -1
 
 
 def test_feature_changelog_has_required_columns():

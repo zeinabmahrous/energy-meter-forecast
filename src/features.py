@@ -1,6 +1,9 @@
 """Feature engineering and preprocessing pipelines for the ASHRAE project."""
 from __future__ import annotations
-
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 import numpy as np
 import pandas as pd
 
@@ -155,10 +158,7 @@ def make_sklearn_preprocessor(
     Fits median imputation, optional standardization, and one-hot encoding strictly on
     each training fold when wrapped inside an sklearn ``Pipeline``.
     """
-    from sklearn.compose import ColumnTransformer
-    from sklearn.impute import SimpleImputer
-    from sklearn.pipeline import Pipeline
-    from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
 
     cats = list(CAT_COLS) if cat_cols is None else list(cat_cols)
     num_steps: list[tuple[str, object]] = [
@@ -190,34 +190,4 @@ def make_sklearn_preprocessor(
         remainder="drop",
         verbose_feature_names_out=False,
     )
-
-
-def make_lgbm_preprocessor(
-    num_cols: list[str],
-    cat_cols: list[str] | None = None,
-):
-    """Fold-safe preprocessor for LightGBM.
-
-    Keeps numeric NaNs intact for LightGBM's native missing-value splits and encodes
-    categorical columns to integer codes (with ``-1`` for unseen/missing categories).
-    Returns a pandas DataFrame with original column names for clean SHAP explanations.
-    """
-    from sklearn.compose import ColumnTransformer
-    from sklearn.preprocessing import OrdinalEncoder
-
-    cats = list(CAT_COLS) if cat_cols is None else list(cat_cols)
-    cat_encoder = OrdinalEncoder(
-        handle_unknown="use_encoded_value",
-        unknown_value=-1,
-        encoded_missing_value=-1,
-        dtype=np.int32,
-    )
-    return ColumnTransformer(
-        transformers=[
-            ("num", "passthrough", list(num_cols)),
-            ("cat", cat_encoder, cats),
-        ],
-        remainder="drop",
-        verbose_feature_names_out=False,
-    ).set_output(transform="pandas")
 

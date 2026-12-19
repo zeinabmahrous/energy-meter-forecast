@@ -48,6 +48,20 @@ def load_raw(nrows: int | None = None, raw_dir: Path = RAW):
     return train, buildings, weather
 
 
+def load_clean(
+    columns: list[str] | None = None,
+    meter: int | None = None,
+    processed_dir: Path = PROCESSED,
+) -> pd.DataFrame:
+    """Read the cleaned training parquet, optionally filtered to one meter and specific columns."""
+    filters = [("meter", "==", meter)] if meter is not None else None
+    return pd.read_parquet(
+        processed_dir / "train_clean.parquet",
+        columns=columns,
+        filters=filters,
+    )
+
+
 def site_of(train: pd.DataFrame, buildings: pd.DataFrame) -> pd.Series:
     """site_id for every row of ``train`` (aligned to train's index)."""
     mapping = buildings.set_index("building_id")["site_id"]

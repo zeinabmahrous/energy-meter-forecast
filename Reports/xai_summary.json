@@ -1,0 +1,706 @@
+{
+  "electricity": {
+    "model": "tuned_rf",
+    "rows_explained": 1500,
+    "base_value_log1p": 4.052,
+    "top_features": {
+      "log_square_feet": 0.8479,
+      "primary_use": 0.1322,
+      "site_id": 0.1172,
+      "floor_count": 0.0736,
+      "floor_count_missing": 0.0515,
+      "year_built": 0.0419,
+      "hour_cos": 0.0263,
+      "hour": 0.0167,
+      "cdh": 0.0104,
+      "air_temperature": 0.0103,
+      "year_built_missing": 0.0091,
+      "is_weekend": 0.0079
+    },
+    "importance_share_pct": {
+      "log_square_feet": 61.6,
+      "primary_use": 9.6,
+      "site_id": 8.5,
+      "floor_count": 5.3,
+      "floor_count_missing": 3.7,
+      "year_built": 3.0,
+      "hour_cos": 1.9,
+      "hour": 1.2,
+      "cdh": 0.8,
+      "air_temperature": 0.7,
+      "year_built_missing": 0.7,
+      "is_weekend": 0.6
+    },
+    "local_examples": {
+      "high_prediction": {
+        "building_id": 799,
+        "predicted": 1892.07,
+        "actual": 10226.8,
+        "top_drivers": [
+          {
+            "feature": "log_square_feet = 13.2",
+            "shap": 1.946,
+            "factor": 7.0
+          },
+          {
+            "feature": "site_id = 7",
+            "shap": 1.136,
+            "factor": 3.12
+          },
+          {
+            "feature": "floor_count = 26.0",
+            "shap": 0.262,
+            "factor": 1.3
+          },
+          {
+            "feature": "primary_use = Education",
+            "shap": 0.196,
+            "factor": 1.22
+          },
+          {
+            "feature": "hour_cos = 0.3",
+            "shap": -0.03,
+            "factor": 0.97
+          },
+          {
+            "feature": "hour = 5",
+            "shap": -0.02,
+            "factor": 0.98
+          },
+          {
+            "feature": "year_built = 1976.0",
+            "shap": -0.018,
+            "factor": 0.98
+          },
+          {
+            "feature": "floor_count_missing = False",
+            "shap": 0.016,
+            "factor": 1.02
+          }
+        ]
+      },
+      "typical": {
+        "building_id": 1146,
+        "predicted": 69.58,
+        "actual": 80.5,
+        "top_drivers": [
+          {
+            "feature": "log_square_feet = 11.3",
+            "shap": 0.201,
+            "factor": 1.22
+          },
+          {
+            "feature": "site_id = 13",
+            "shap": 0.089,
+            "factor": 1.09
+          },
+          {
+            "feature": "primary_use = Public services",
+            "shap": -0.087,
+            "factor": 0.92
+          },
+          {
+            "feature": "hour_cos = -1.0",
+            "shap": 0.018,
+            "factor": 1.02
+          },
+          {
+            "feature": "is_weekend = 1",
+            "shap": -0.017,
+            "factor": 0.98
+          },
+          {
+            "feature": "floor_count_missing = True",
+            "shap": 0.016,
+            "factor": 1.02
+          },
+          {
+            "feature": "dayofweek = 6",
+            "shap": -0.015,
+            "factor": 0.99
+          },
+          {
+            "feature": "hour = 13",
+            "shap": 0.014,
+            "factor": 1.01
+          }
+        ]
+      },
+      "worst_miss": {
+        "building_id": 1285,
+        "predicted": 223.33,
+        "actual": 0.0,
+        "top_drivers": [
+          {
+            "feature": "log_square_feet = 11.8",
+            "shap": 0.79,
+            "factor": 2.2
+          },
+          {
+            "feature": "primary_use = Healthcare",
+            "shap": 0.276,
+            "factor": 1.32
+          },
+          {
+            "feature": "site_id = 14",
+            "shap": 0.169,
+            "factor": 1.18
+          },
+          {
+            "feature": "floor_count = nan",
+            "shap": 0.036,
+            "factor": 1.04
+          },
+          {
+            "feature": "floor_count_missing = True",
+            "shap": 0.031,
+            "factor": 1.03
+          },
+          {
+            "feature": "hour_cos = -1.0",
+            "shap": 0.029,
+            "factor": 1.03
+          },
+          {
+            "feature": "hour = 13",
+            "shap": 0.015,
+            "factor": 1.02
+          },
+          {
+            "feature": "is_weekend = 0",
+            "shap": 0.007,
+            "factor": 1.01
+          }
+        ]
+      }
+    }
+  },
+  "chilledwater": {
+    "model": "default_rf",
+    "rows_explained": 1500,
+    "base_value_log1p": 4.237,
+    "top_features": {
+      "site_id": 0.5441,
+      "log_square_feet": 0.5301,
+      "air_temperature": 0.3142,
+      "hdh": 0.2601,
+      "cdh": 0.2297,
+      "dew_temperature": 0.2209,
+      "primary_use": 0.116,
+      "year_built": 0.1041,
+      "doy_cos": 0.1039,
+      "dayofyear": 0.0578,
+      "hour_cos": 0.0482,
+      "hour": 0.0444
+    },
+    "importance_share_pct": {
+      "site_id": 19.4,
+      "log_square_feet": 18.9,
+      "air_temperature": 11.2,
+      "hdh": 9.3,
+      "cdh": 8.2,
+      "dew_temperature": 7.9,
+      "primary_use": 4.1,
+      "year_built": 3.7,
+      "doy_cos": 3.7,
+      "dayofyear": 2.1,
+      "hour_cos": 1.7,
+      "hour": 1.6
+    },
+    "local_examples": {
+      "high_prediction": {
+        "building_id": 29,
+        "predicted": 4097.8,
+        "actual": 9286.28,
+        "top_drivers": [
+          {
+            "feature": "site_id = 0",
+            "shap": 0.981,
+            "factor": 2.67
+          },
+          {
+            "feature": "year_built = 2006.0",
+            "shap": 0.677,
+            "factor": 1.97
+          },
+          {
+            "feature": "air_temperature = 30.0",
+            "shap": 0.482,
+            "factor": 1.62
+          },
+          {
+            "feature": "dew_temperature = 23.0",
+            "shap": 0.416,
+            "factor": 1.52
+          },
+          {
+            "feature": "cdh = 12.0",
+            "shap": 0.39,
+            "factor": 1.48
+          },
+          {
+            "feature": "hdh = 0.0",
+            "shap": 0.328,
+            "factor": 1.39
+          },
+          {
+            "feature": "primary_use = Education",
+            "shap": 0.143,
+            "factor": 1.15
+          },
+          {
+            "feature": "hour_cos = -0.5",
+            "shap": 0.102,
+            "factor": 1.11
+          }
+        ]
+      },
+      "typical": {
+        "building_id": 184,
+        "predicted": 69.3,
+        "actual": 0.21,
+        "top_drivers": [
+          {
+            "feature": "log_square_feet = 10.4",
+            "shap": -0.662,
+            "factor": 0.52
+          },
+          {
+            "feature": "air_temperature = 42.2",
+            "shap": 0.405,
+            "factor": 1.5
+          },
+          {
+            "feature": "cdh = 24.2",
+            "shap": 0.302,
+            "factor": 1.35
+          },
+          {
+            "feature": "hdh = 0.0",
+            "shap": 0.264,
+            "factor": 1.3
+          },
+          {
+            "feature": "dew_temperature = 0.0",
+            "shap": -0.256,
+            "factor": 0.77
+          },
+          {
+            "feature": "site_id = 2",
+            "shap": -0.183,
+            "factor": 0.83
+          },
+          {
+            "feature": "year_built = nan",
+            "shap": -0.141,
+            "factor": 0.87
+          },
+          {
+            "feature": "doy_cos = -1.0",
+            "shap": 0.127,
+            "factor": 1.14
+          }
+        ]
+      },
+      "worst_miss": {
+        "building_id": 778,
+        "predicted": 15.55,
+        "actual": 496082.0,
+        "top_drivers": [
+          {
+            "feature": "site_id = 6",
+            "shap": -0.929,
+            "factor": 0.4
+          },
+          {
+            "feature": "cdh = 0.0",
+            "shap": -0.365,
+            "factor": 0.69
+          },
+          {
+            "feature": "log_square_feet = 11.6",
+            "shap": -0.341,
+            "factor": 0.71
+          },
+          {
+            "feature": "dew_temperature = 15.6",
+            "shap": 0.23,
+            "factor": 1.26
+          },
+          {
+            "feature": "hdh = 0.8",
+            "shap": 0.14,
+            "factor": 1.15
+          },
+          {
+            "feature": "air_temperature = 17.2",
+            "shap": 0.112,
+            "factor": 1.12
+          },
+          {
+            "feature": "primary_use = Entertainment/public assembly",
+            "shap": -0.099,
+            "factor": 0.91
+          },
+          {
+            "feature": "doy_cos = -0.0",
+            "shap": -0.093,
+            "factor": 0.91
+          }
+        ]
+      }
+    }
+  },
+  "steam": {
+    "model": "tuned_ridge",
+    "rows_explained": 1500,
+    "base_value_log1p": 5.0,
+    "top_features": {
+      "site_id": 0.6619,
+      "log_square_feet": 0.5988,
+      "hdh": 0.2621,
+      "dew_temperature": 0.2054,
+      "air_temperature": 0.1808,
+      "doy_cos": 0.1749,
+      "floor_count": 0.169,
+      "primary_use": 0.1641,
+      "doy_sin": 0.1521,
+      "dayofyear": 0.1414,
+      "hour_cos": 0.125,
+      "floor_count_missing": 0.1079
+    },
+    "importance_share_pct": {
+      "site_id": 19.6,
+      "log_square_feet": 17.7,
+      "hdh": 7.8,
+      "dew_temperature": 6.1,
+      "air_temperature": 5.4,
+      "doy_cos": 5.2,
+      "floor_count": 5.0,
+      "primary_use": 4.9,
+      "doy_sin": 4.5,
+      "dayofyear": 4.2,
+      "hour_cos": 3.7,
+      "floor_count_missing": 3.2
+    },
+    "local_examples": {
+      "high_prediction": {
+        "building_id": 1200,
+        "predicted": 36562.74,
+        "actual": 13776.9,
+        "top_drivers": [
+          {
+            "feature": "log_square_feet = 13.2",
+            "shap": 1.585,
+            "factor": 4.88
+          },
+          {
+            "feature": "hdh = 43.6",
+            "shap": 1.289,
+            "factor": 3.63
+          },
+          {
+            "feature": "dew_temperature = -29.4",
+            "shap": 0.776,
+            "factor": 2.17
+          },
+          {
+            "feature": "air_temperature = -25.6",
+            "shap": 0.75,
+            "factor": 2.12
+          },
+          {
+            "feature": "site_id = 13",
+            "shap": 0.584,
+            "factor": 1.79
+          },
+          {
+            "feature": "doy_cos = 1.0",
+            "shap": 0.268,
+            "factor": 1.31
+          },
+          {
+            "feature": "dayofyear = 17",
+            "shap": -0.235,
+            "factor": 0.79
+          },
+          {
+            "feature": "primary_use = Entertainment/public assembly",
+            "shap": 0.156,
+            "factor": 1.17
+          }
+        ]
+      },
+      "typical": {
+        "building_id": 978,
+        "predicted": 138.22,
+        "actual": 448.35,
+        "top_drivers": [
+          {
+            "feature": "log_square_feet = 12.5",
+            "shap": 0.846,
+            "factor": 2.33
+          },
+          {
+            "feature": "site_id = 9",
+            "shap": -0.841,
+            "factor": 0.43
+          },
+          {
+            "feature": "hdh = 0.2",
+            "shap": -0.238,
+            "factor": 0.79
+          },
+          {
+            "feature": "doy_sin = 1.0",
+            "shap": 0.223,
+            "factor": 1.25
+          },
+          {
+            "feature": "dew_temperature = 15.0",
+            "shap": -0.156,
+            "factor": 0.86
+          },
+          {
+            "feature": "floor_count = nan",
+            "shap": 0.108,
+            "factor": 1.11
+          },
+          {
+            "feature": "dayofyear = 103",
+            "shap": -0.1,
+            "factor": 0.9
+          },
+          {
+            "feature": "temp_dew_diff = 2.8",
+            "shap": 0.089,
+            "factor": 1.09
+          }
+        ]
+      },
+      "worst_miss": {
+        "building_id": 1200,
+        "predicted": 933.21,
+        "actual": 0.0,
+        "top_drivers": [
+          {
+            "feature": "log_square_feet = 13.2",
+            "shap": 1.585,
+            "factor": 4.88
+          },
+          {
+            "feature": "site_id = 13",
+            "shap": 0.584,
+            "factor": 1.79
+          },
+          {
+            "feature": "dew_temperature = 20.0",
+            "shap": -0.261,
+            "factor": 0.77
+          },
+          {
+            "feature": "hdh = 0.0",
+            "shap": -0.245,
+            "factor": 0.78
+          },
+          {
+            "feature": "air_temperature = 27.2",
+            "shap": -0.234,
+            "factor": 0.79
+          },
+          {
+            "feature": "doy_cos = -0.8",
+            "shap": -0.193,
+            "factor": 0.82
+          },
+          {
+            "feature": "doy_sin = -0.7",
+            "shap": -0.176,
+            "factor": 0.84
+          },
+          {
+            "feature": "primary_use = Entertainment/public assembly",
+            "shap": 0.156,
+            "factor": 1.17
+          }
+        ]
+      }
+    }
+  },
+  "hotwater": {
+    "model": "tuned_rf",
+    "rows_explained": 1500,
+    "base_value_log1p": 3.302,
+    "top_features": {
+      "site_id": 0.512,
+      "log_square_feet": 0.4288,
+      "hdh": 0.2496,
+      "air_temperature": 0.1782,
+      "cdh": 0.1474,
+      "doy_cos": 0.1214,
+      "year_built": 0.1116,
+      "primary_use": 0.105,
+      "year_built_missing": 0.0948,
+      "dayofyear": 0.075,
+      "floor_count_missing": 0.0739,
+      "dew_temperature": 0.0673
+    },
+    "importance_share_pct": {
+      "site_id": 20.8,
+      "log_square_feet": 17.4,
+      "hdh": 10.1,
+      "air_temperature": 7.2,
+      "cdh": 6.0,
+      "doy_cos": 4.9,
+      "year_built": 4.5,
+      "primary_use": 4.3,
+      "year_built_missing": 3.8,
+      "dayofyear": 3.0,
+      "floor_count_missing": 3.0,
+      "dew_temperature": 2.7
+    },
+    "local_examples": {
+      "high_prediction": {
+        "building_id": 1321,
+        "predicted": 1041.12,
+        "actual": 2110.51,
+        "top_drivers": [
+          {
+            "feature": "log_square_feet = 12.8",
+            "shap": 0.842,
+            "factor": 2.32
+          },
+          {
+            "feature": "hdh = 25.8",
+            "shap": 0.657,
+            "factor": 1.93
+          },
+          {
+            "feature": "air_temperature = -7.8",
+            "shap": 0.529,
+            "factor": 1.7
+          },
+          {
+            "feature": "site_id = 14",
+            "shap": 0.417,
+            "factor": 1.52
+          },
+          {
+            "feature": "cdh = 0.0",
+            "shap": 0.232,
+            "factor": 1.26
+          },
+          {
+            "feature": "doy_cos = 1.0",
+            "shap": 0.213,
+            "factor": 1.24
+          },
+          {
+            "feature": "dew_temperature = -17.8",
+            "shap": 0.208,
+            "factor": 1.23
+          },
+          {
+            "feature": "dayofyear = 18",
+            "shap": 0.168,
+            "factor": 1.18
+          }
+        ]
+      },
+      "typical": {
+        "building_id": 1293,
+        "predicted": 25.46,
+        "actual": 0.0,
+        "top_drivers": [
+          {
+            "feature": "site_id = 14",
+            "shap": 0.702,
+            "factor": 2.02
+          },
+          {
+            "feature": "log_square_feet = 10.8",
+            "shap": -0.259,
+            "factor": 0.77
+          },
+          {
+            "feature": "hdh = 0.0",
+            "shap": -0.162,
+            "factor": 0.85
+          },
+          {
+            "feature": "year_built_missing = True",
+            "shap": 0.122,
+            "factor": 1.13
+          },
+          {
+            "feature": "doy_cos = -0.8",
+            "shap": -0.117,
+            "factor": 0.89
+          },
+          {
+            "feature": "primary_use = Office",
+            "shap": -0.116,
+            "factor": 0.89
+          },
+          {
+            "feature": "air_temperature = 21.1",
+            "shap": -0.112,
+            "factor": 0.89
+          },
+          {
+            "feature": "floor_count_missing = True",
+            "shap": 0.078,
+            "factor": 1.08
+          }
+        ]
+      },
+      "worst_miss": {
+        "building_id": 1321,
+        "predicted": 818.88,
+        "actual": 0.0,
+        "top_drivers": [
+          {
+            "feature": "log_square_feet = 12.8",
+            "shap": 0.89,
+            "factor": 2.44
+          },
+          {
+            "feature": "hdh = 15.8",
+            "shap": 0.555,
+            "factor": 1.74
+          },
+          {
+            "feature": "air_temperature = 2.2",
+            "shap": 0.42,
+            "factor": 1.52
+          },
+          {
+            "feature": "site_id = 14",
+            "shap": 0.4,
+            "factor": 1.49
+          },
+          {
+            "feature": "cdh = 0.0",
+            "shap": 0.221,
+            "factor": 1.25
+          },
+          {
+            "feature": "doy_cos = 0.7",
+            "shap": 0.179,
+            "factor": 1.2
+          },
+          {
+            "feature": "dayofyear = 48",
+            "shap": 0.16,
+            "factor": 1.17
+          },
+          {
+            "feature": "month = 2",
+            "shap": 0.137,
+            "factor": 1.15
+          }
+        ]
+      }
+    }
+  }
+}

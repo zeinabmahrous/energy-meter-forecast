@@ -1,0 +1,210 @@
+{
+  "electricity": {
+    "model": "tuned_rf",
+    "rows": 2328379,
+    "buildings": 283,
+    "holdout": {
+      "rmsle": 0.8931,
+      "rmse": 275.4954,
+      "mae": 90.2646,
+      "r2": 0.3941,
+      "macro_building_rmsle": 0.7674
+    },
+    "cv_on_dev_buildings": {
+      "rmsle_mean": 0.9288,
+      "rmsle_std": 0.0653,
+      "macro_building_rmsle_mean": 0.785,
+      "rmse_mean": 281.57,
+      "mae_mean": 93.65,
+      "r2_mean": 0.4244
+    },
+    "residual_bias_log": 0.0862,
+    "residual_q10_q90_log": [
+      -0.854,
+      1.09
+    ],
+    "share_within_factor_2": 0.6322,
+    "rmsle_by_primary_use": {
+      "Utility": 1.966,
+      "Manufacturing/industrial": 1.634,
+      "Technology/science": 1.339,
+      "Entertainment/public assembly": 1.053,
+      "Office": 0.998,
+      "Other": 0.983,
+      "Education": 0.83,
+      "Food sales and service": 0.827,
+      "Religious worship": 0.716,
+      "Public services": 0.663,
+      "Lodging/residential": 0.655,
+      "Parking": 0.609,
+      "Healthcare": 0.517,
+      "Warehouse/storage": 0.433
+    },
+    "rmsle_by_month": {
+      "1": 0.94,
+      "2": 0.87,
+      "3": 0.852,
+      "4": 0.833,
+      "5": 0.889,
+      "6": 0.947,
+      "7": 0.993,
+      "8": 0.877,
+      "9": 0.865,
+      "10": 0.936,
+      "11": 0.833,
+      "12": 0.853
+    }
+  },
+  "chilledwater": {
+    "model": "default_rf",
+    "rows": 901423,
+    "buildings": 108,
+    "holdout": {
+      "rmsle": 1.946,
+      "rmse": 16415.0673,
+      "mae": 872.3994,
+      "r2": -0.0007,
+      "macro_building_rmsle": 1.7037
+    },
+    "cv_on_dev_buildings": {
+      "rmsle_mean": 1.8325,
+      "rmsle_std": 0.1004,
+      "macro_building_rmsle_mean": 1.6575,
+      "rmse_mean": 1880.42,
+      "mae_mean": 373.6,
+      "r2_mean": 0.2314
+    },
+    "residual_bias_log": 0.1168,
+    "residual_q10_q90_log": [
+      -2.551,
+      2.066
+    ],
+    "share_within_factor_2": 0.3395,
+    "rmsle_by_primary_use": {
+      "Utility": 3.635,
+      "Manufacturing/industrial": 2.568,
+      "Public services": 2.295,
+      "Other": 2.223,
+      "Education": 2.039,
+      "Entertainment/public assembly": 2.005,
+      "Technology/science": 1.764,
+      "Office": 1.701,
+      "Food sales and service": 1.596,
+      "Healthcare": 1.353,
+      "Lodging/residential": 1.272
+    },
+    "rmsle_by_month": {
+      "1": 2.034,
+      "2": 2.011,
+      "3": 2.072,
+      "4": 2.075,
+      "5": 1.804,
+      "6": 1.767,
+      "7": 1.834,
+      "8": 1.915,
+      "9": 1.848,
+      "10": 2.022,
+      "11": 2.028,
+      "12": 1.947
+    }
+  },
+  "steam": {
+    "model": "tuned_ridge",
+    "rows": 548406,
+    "buildings": 66,
+    "holdout": {
+      "rmsle": 2.01,
+      "rmse": 2693.3227,
+      "mae": 985.5515,
+      "r2": 0.1588,
+      "macro_building_rmsle": 1.7918
+    },
+    "cv_on_dev_buildings": {
+      "rmsle_mean": 2.2916,
+      "rmsle_std": 0.0951,
+      "macro_building_rmsle_mean": 2.011,
+      "rmse_mean": 212947.76,
+      "mae_mean": 16885.64,
+      "r2_mean": 0.1488
+    },
+    "residual_bias_log": 0.0811,
+    "residual_q10_q90_log": [
+      -3.025,
+      2.009
+    ],
+    "share_within_factor_2": 0.3279,
+    "rmsle_by_primary_use": {
+      "Entertainment/public assembly": 2.089,
+      "Lodging/residential": 2.08,
+      "Education": 2.076,
+      "Manufacturing/industrial": 1.979,
+      "Office": 1.956,
+      "Healthcare": 1.741,
+      "Utility": 1.179,
+      "Public services": 1.146,
+      "Parking": 0.486
+    },
+    "rmsle_by_month": {
+      "1": 1.901,
+      "2": 1.883,
+      "3": 1.928,
+      "4": 1.867,
+      "5": 2.051,
+      "6": 2.388,
+      "7": 2.4,
+      "8": 2.269,
+      "9": 2.069,
+      "10": 1.94,
+      "11": 1.709,
+      "12": 1.479
+    }
+  },
+  "hotwater": {
+    "model": "tuned_rf",
+    "rows": 272197,
+    "buildings": 31,
+    "holdout": {
+      "rmsle": 2.1732,
+      "rmse": 496.5152,
+      "mae": 234.9465,
+      "r2": 0.0829,
+      "macro_building_rmsle": 2.0804
+    },
+    "cv_on_dev_buildings": {
+      "rmsle_mean": 2.147,
+      "rmsle_std": 0.2322,
+      "macro_building_rmsle_mean": 2.0146,
+      "rmse_mean": 1698.55,
+      "mae_mean": 385.05,
+      "r2_mean": -0.2447
+    },
+    "residual_bias_log": 0.1904,
+    "residual_q10_q90_log": [
+      -3.04,
+      2.663
+    ],
+    "share_within_factor_2": 0.131,
+    "rmsle_by_primary_use": {
+      "Technology/science": 2.503,
+      "Office": 2.32,
+      "Entertainment/public assembly": 2.275,
+      "Public services": 2.162,
+      "Education": 2.106,
+      "Lodging/residential": 1.965
+    },
+    "rmsle_by_month": {
+      "1": 1.775,
+      "2": 1.816,
+      "3": 1.999,
+      "4": 2.233,
+      "5": 2.294,
+      "6": 2.277,
+      "7": 2.302,
+      "8": 2.393,
+      "9": 2.399,
+      "10": 2.339,
+      "11": 2.126,
+      "12": 1.996
+    }
+  }
+}

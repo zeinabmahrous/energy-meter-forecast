@@ -1,0 +1,5 @@
+meter,model,holdout_RMSLE,CV_RMSLE,holdout_MAE,holdout_RMSE,holdout_R2,CV_R2,within_factor_2
+electricity,tuned_rf,0.8931,0.9288,90.2646,275.4954,0.3941,0.4244,0.6322
+chilledwater,default_rf,1.946,1.8325,872.3994,16415.0673,-0.0007,0.2314,0.3395
+steam,tuned_ridge,2.01,2.2916,985.5515,2693.3227,0.1588,0.1488,0.3279
+hotwater,tuned_rf,2.1732,2.147,234.9465,496.5152,0.0829,-0.2447,0.131

@@ -59,12 +59,12 @@ TEAM_MEMBERS = [
     {
         "name": "Sohaila Mohamed",
         "scope": "06 Evaluation & 07 Explainable AI (SHAP)",
-        "status": "Done (PR open)",
+        "status": "Done",
     },
     {
         "name": "Rania Ahmed",
         "scope": "08 Application & Deployment (Streamlit)",
-        "status": "Ready (deployment pending)",
+        "status": "Done",
     },
 ]
 

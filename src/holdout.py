@@ -7,16 +7,19 @@ is much faster and lighter on RAM than cleaning all 1,449.
 The cleaning rules are EXACTLY the ones in notebooks/02_cleaning.ipynb
 (same functions from src/data.py, same parameters).
 
-Run from the project root:   python make_holdout_data.py
-Output:                     data/processed/holdout_clean.parquet
+Run from the project root:   python -m src.holdout
+Output:                      data/processed/holdout_clean.parquet
 """
+from __future__ import annotations
+
 import json
 import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT))
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 import numpy as np
 import pandas as pd

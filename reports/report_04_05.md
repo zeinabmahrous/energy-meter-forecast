@@ -30,16 +30,16 @@ The goal is to predict hourly energy use (`meter_reading`) for **buildings the m
 - **Weather:** added `cdh` (`max(air_temperature - 18, 0)`), `hdh` (`max(18 - air_temperature, 0)`), and `temp_dew_diff` (`air_temperature - dew_temperature`, a humidity proxy). Dropped `wind_direction` because it had almost no predictive signal.
 - **Prevented leakage:** excluded `meter_reading` (target), `building_id` (used only for grouping), `timestamp`, `meter` (constant per meter model), and `outlier_z` / `is_outlier` (computed from the target).
 
-### Feature check (5-fold `GroupKFold` RMSLE, lower is better)
+### Feature check (5-fold `GroupKFold` Ridge RMSLE, lower is better)
 
-| Meter | Raw features | Dropped `year_built` & `floor_count` | **Final engineered features** |
-| --- | ---: | ---: | ---: |
-| electricity | `0.9260` | `0.9332` *(worse)* | **`0.9213`** |
-| chilledwater | `1.8663` | `1.8789` *(worse)* | **`1.8599`** |
-| steam | `2.5334` | `2.5762` *(worse)* | **`2.5265`** |
-| hotwater | `2.3842` | `2.4417` *(worse)* | `2.3998` |
+| Meter | Raw features | Dropped `year_built` & `floor_count` | **Final engineered features** | Delta vs Raw |
+| --- | ---: | ---: | ---: | ---: |
+| electricity | `1.0931` | `0.9569` | **`0.9497`** | **`-0.1435`** |
+| chilledwater | `1.9551` | `1.9038` | **`1.9131`** | **`-0.0420`** |
+| steam | `2.3548` | `2.3201` | **`2.3129`** | **`-0.0420`** |
+| hotwater | `2.2439` | `2.2568` *(worse)* | **`2.1915`** | **`-0.0524`** |
 
-Dropping `year_built` and `floor_count` hurt every meter, so keeping them alongside the engineered features gave the best overall result.
+Engineered features improved Ridge RMSLE across all four meters (`-0.042` to `-0.144`), and keeping `year_built` and `floor_count` (with missingness flags) improved three of four meters (most notably `hotwater` and `electricity`).
 
 ### Fold-safe preprocessing (`make_sklearn_preprocessor`)
 All learned steps run inside a scikit-learn `Pipeline` fitted on each training fold only (never on validation data):

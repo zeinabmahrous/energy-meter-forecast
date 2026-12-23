@@ -1,6 +1,260 @@
+# Energy Meter Forecast (ASHRAE) — Final Project Report
+
+Combined end-to-end report covering Steps 01–08: Problem Definition & Data Understanding, Data Cleaning, Exploratory Data Analysis, Feature Engineering & Preprocessing, Model Development & Tuning, Holdout Evaluation & Reliability, Explainable AI (SHAP), and Streamlit Application & Deployment.
+
+---
+
+# Sections 1-3: problem, data and exploratory analysis
+
+Draft of Zeinab's part of the final report. Every number here is produced by the notebooks; if a
+number changes, the notebook changed first.
+
+## 1. Problem and research question
+
+Buildings account for a large share of energy use, and efficiency investment is priced against a
+counterfactual: what the building **would** have consumed without the intervention. That
+counterfactual has to come from a model, which makes forecast accuracy a financial question and
+not only an engineering one.
+
+Two questions follow. **Q1:** how accurately can hourly consumption be predicted for a building
+the model has never seen, per meter type, measured on the log scale (RMSLE)? **Q2:** how much of
+the variation in consumption is attributable to outdoor temperature, and does that share differ
+between hot and cool sites?
+
+Three hypotheses were stated before the analysis, so the EDA tests them rather than describing
+whatever was plotted: cooling dominates the temperature response; seasonality is meter-specific;
+generalising to unseen buildings is the binding constraint.
+
+## 2. Data
+
+The ASHRAE Great Energy Predictor III dataset: hourly meter readings for 1,449 buildings at 16 US
+sites across the whole of 2016, in four meter types, joined with building metadata and site
+weather.
+
+| File | Rows | Grain |
+| --- | --- | --- |
+| `train.csv` | 20,216,100 | building x meter x hour |
+| `building_metadata.csv` | 1,449 | one row per building |
+| `weather_train.csv` | 139,773 | one site x hour |
+
+The four meters are not one physical quantity: electricity is kWh (except site 0, which arrives in
+kBTU), chilled water is ton-hours, and steam and hot water are kBTU. They are analysed and modelled
+separately, and never summed.
+
+## 3. Cleaning
+
+Every rule is parameterised in `src/data.py` and its effect is counted into `cleaning_log.json`,
+which `src/report.py` renders into `reports/data_report.md`.
+
+| Step | Rule | Rows affected |
+| --- | --- | --- |
+| Duplicates | drop repeated (building, meter, timestamp) | 0 |
+| Negatives | drop readings below zero | 0 |
+| Units | site 0 electricity x 0.2931, kBTU to kWh | 908,409 |
+| Electricity outages | drop zero-runs of 24 h or more | 469,506 |
+| Other zeros | keep: seasonal, real | 0 |
+| Outliers | flag abs(robust z) > 8, keep | 89,728 |
+| Weather gaps | fill 6 h or less only | 2.43% of hours remain absent |
+| Metadata | no imputation, add missing flags | 53.4% and 75.5% missing |
+
+The cleaned table is **19,746,594** rows, 97.68% of raw, 19 columns. The target is never imputed:
+filling it would invent the quantity the model is then scored on.
+
+The outage rule is the one worth defending, so it is tested for sensitivity. The flagged count
+moves from 2.48% of raw rows at a 12-hour threshold to 2.02% at 168 hours, which means the rule is
+not cutting through real behaviour at 24 hours. 71.4% of the flagged rows come from site 0, which
+points at a site-level logging fault rather than individual building behaviour.
+
+One decision came out of the data rather than from the documentation. Weather timestamps are GMT
+and meter readings are local, and the shift has to happen **before** the merge, because the merge
+joins on `(site_id, timestamp)` and a later shift has already matched the wrong hour. The offset
+table is not accepted on documentation: after subtracting it, all sixteen sites peak between 14:00
+and 16:00, against a nine-hour spread before, and the three sites with offset zero were already
+there. A wrong table would push sites out of the window rather than pull every one into it.
+
+## 4. What the data shows
+
+**The target is heavy-tailed and the log scale is the right one.** Skewness falls from 104.81 to
+-0.28 under `log1p`, which matches the RMSLE metric and is why the model trains on the log scale.
+
+**Consumption is concentrated, and unevenly so across meters.** On steam the ten largest building
+series carry 93.9% of the meter's total and the top 1% carry 92.0%; on hot water 57.9% and 37.1%;
+on chilled water 34.3% and 27.5%; on electricity only 13.5% and 17.2%. Error will therefore be
+dominated by a handful of steam series, which is why RMSE and MAE are reported per meter type and
+always next to RMSLE, and why electricity can be judged on its own terms while steam cannot.
+
+**Seasonality is meter-specific.** Chilled water runs at 0.29x its own annual average in January
+and 1.96x in August; hot water and steam do the mirror image; electricity stays within 0.94x to
+1.07x. A single seasonal curve for all four meters would be wrong for at least two of them.
+
+**Cooling responds to heat, electricity barely does.** Chilled water at 26 C or above runs at
+**3.10x** its 10-18 C level at hot sites and **3.16x** elsewhere, which confirms H1 for cooling.
+Electricity runs at **1.13x** at hot sites against **1.33x** elsewhere, so its response is a
+fraction of the cooling response.
+
+These are the numbers after the weather was aligned to local time. Before the shift the same
+measurement gave 2.31x for chilled water: a 4-to-7 hour clock error flattens a real physical
+relationship into a weak one, without ever producing an error message. That gap is the clearest
+evidence in the project that the alignment decision mattered, and it is worth one sentence in the
+presentation.
+
+**The daily shape moves with the season.** Hour of day alone does not describe a day: the hourly
+profile shifts across months, so hour must be crossed with month or day of year.
+
+**Zeros are behaviour, not faults.** Zero rates run from 4.4% on electricity to 26.9% on hot water,
+and they follow the season: hot-water zeros concentrate in summer, chilled-water zeros in winter.
+That is why only electricity zero-runs are treated as outages and every other zero is kept.
+
+**Data quality is uneven, and the unevenness is informative.** `floor_count` is missing for 75.5%
+of buildings and `year_built` for 53.4%, so both are weak features. Two pairs of sites share a
+weather station outright (0 and 8, 7 and 11), and several weather columns do not exist for whole
+sites, so they cannot be interpolated and must be declared as missing.
+
+## 5. Three decisions worth defending
+
+1. **Outliers flagged, not dropped.** The test data contains spikes too. Removing them would
+   flatter the validation score without making the model better.
+2. **Electricity outage zero-runs removed, other zeros kept.** A building does not draw exactly
+   zero electricity for a day; it does draw zero chilled water in winter.
+3. **Weather shifted per site before the merge.** A 4-to-7 hour misalignment turns temperature
+   into noise while validation error still looks plausible, because hour of day and month are also
+   in the model. This is the kind of error that costs accuracy without ever looking like a bug.
+
+## 6. Limitations
+
+One year of data, so nothing here speaks to year-to-year variation. No model, so no accuracy claim
+yet. The data is American, while the motivation is Egyptian: no conclusion transfers to Egyptian
+building stock or tariffs. Weather is a site-level proxy, not building microclimate. Metadata is
+too incomplete for conclusions that depend on floor count or year built. The outlier flag and the
+outage rule are both judgement calls with stated sensitivity. And the temperature response is
+descriptive: it is confounded by season, occupancy and building type, and a causal claim would need
+a design this project does not attempt.
+
+## 7. Hand-off to modelling
+
+`03_eda.ipynb` section 14 is the contract for the next stage: one model per meter type, `log1p`
+target with `expm1` inverse, group split by `building_id`, no `building_id` as a feature, weather
+aligned and lagged, and `rel` excluded from predictors because it is computed from the full series
+and therefore leaks the future.
+
+---
+
+# Sections 4–5: Preprocessing and Modelling
+
+Draft of Omar's part of the final report. Every number below comes directly from `reports/building_split.json`, `reports/feature_ablation.json`, `reports/modeling_baseline_comparison.json`, `reports/tuning_results.json`, and `reports/model_manifest.json`.
+
+---
+
+## 1. Validation Split (Unseen Buildings)
+
+The goal is to predict hourly energy use (`meter_reading`) for **buildings the model has never seen**, training **one separate model per meter** (because the four meters use different physical units and behave differently across seasons).
+
+- **Outer split (80 / 20 by `building_id`, stratified by `site_id`, seed `42`):**
+  - **1,159 development buildings** — used for all feature checks, 5-fold cross-validation, and tuning.
+  - **290 holdout test buildings** — saved in `reports/building_split.json` and kept untouched for Step 06 final evaluation.
+- **Inner split:** 5-fold `GroupKFold` grouped by `building_id` inside the development buildings. No building ever appears in both training and validation.
+
+| Meter | Dev buildings | Holdout buildings | Dev rows |
+| --- | ---: | ---: | ---: |
+| electricity (0) | 1,130 | 283 | 9,263,025 |
+| chilledwater (1) | 390 | 108 | 3,281,017 |
+| steam (2) | 258 | 66 | 2,160,307 |
+| hotwater (3) | 114 | 31 | 991,840 |
+
+---
+
+## 2. Feature Engineering and Preprocessing (`src/features.py`)
+
+### Feature changes
+- **Time:** extracted `hour`, `dayofweek`, `is_weekend`, `month`, `dayofyear`, plus cyclical `hour_sin`/`hour_cos` and `doy_sin`/`doy_cos`.
+- **Building:** replaced raw `square_feet` with `log1p(square_feet)` (`log_square_feet`) to fix heavy floor-area skew. Kept `year_built`, `floor_count`, and their missing flags after testing them in ablation (below).
+- **Weather:** added `cdh` (`max(air_temperature - 18, 0)`), `hdh` (`max(18 - air_temperature, 0)`), and `temp_dew_diff` (`air_temperature - dew_temperature`, a humidity proxy). Dropped `wind_direction` because it had almost no predictive signal.
+- **Prevented leakage:** excluded `meter_reading` (target), `building_id` (used only for grouping), `timestamp`, `meter` (constant per meter model), and `outlier_z` / `is_outlier` (computed from the target).
+
+### Feature check (5-fold `GroupKFold` Ridge RMSLE, lower is better)
+
+| Meter | Raw features | Dropped `year_built` & `floor_count` | **Final engineered features** | Delta vs Raw |
+| --- | ---: | ---: | ---: | ---: |
+| electricity | `1.0931` | `0.9569` | **`0.9497`** | **`-0.1435`** |
+| chilledwater | `1.9551` | `1.9038` | **`1.9131`** | **`-0.0420`** |
+| steam | `2.3548` | `2.3201` | **`2.3129`** | **`-0.0420`** |
+| hotwater | `2.2439` | `2.2568` *(worse)* | **`2.1915`** | **`-0.0524`** |
+
+Engineered features improved Ridge RMSLE across all four meters (`-0.042` to `-0.144`), and keeping `year_built` and `floor_count` (with missingness flags) improved three of four meters (most notably `hotwater` and `electricity`).
+
+### Fold-safe preprocessing (`make_sklearn_preprocessor`)
+All learned steps run inside a scikit-learn `Pipeline` fitted on each training fold only (never on validation data):
+- **Numeric columns:** fill missing values with the training-fold median (`SimpleImputer`), then standardize with `StandardScaler` for Ridge (not needed for Random Forest).
+- **Categorical columns (`primary_use`, `site_id`):** fill missing with most frequent value, then `OneHotEncoder(handle_unknown="ignore", min_frequency=10)` so rare categories are grouped safely and unseen categories never crash the app.
+- **Target skew:** this is regression (not classification, so class balancing does not apply). We train on `log1p(meter_reading)` and invert predictions with `expm1` clipped at `0`.
+
+---
+
+## 3. Models Tested and Default Results (`src/train.py`)
+
+We tested three approaches on the exact same 5-fold `GroupKFold` splits:
+1. **Group-Mean Baseline (`primary_use × hour`):** simple average lookup with no ML.
+2. **Ridge Regression:** linear regression with L2 penalty (`alpha`) so correlated weather features stay stable.
+3. **Random Forest Regressor:** averages 100–150 decision trees to capture nonlinear patterns (e.g., cooling jumping above 20°C). Uses `max_samples=100,000` per tree to stay fast on millions of rows.
+
+*(Logistic Regression was excluded because the target is continuous; KNN was excluded because distance search does not scale to 20M rows.)*
+
+### Default 5-fold CV comparison (`log1p` target)
+
+| Meter | Baseline RMSLE | Ridge RMSLE *(fit)* | Random Forest RMSLE *(fit)* | Best MAE | Best R² |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| electricity | `1.4534` | `0.9498` *(87.0s)* | **`0.9445`** *(43.5s)* | `97.3` (Ridge) / `98.4` (RF) | `0.352` (RF) |
+| chilledwater | `2.4965` | `1.9132` *(15.4s)* | **`1.8325`** *(16.6s)* | `373.6` (RF) | `0.231` (RF) |
+| steam | `2.7148` | **`2.3132`** *(9.5s)* | `2.3308` *(12.3s)* | `16,867` (RF) | `0.146` (Ridge) |
+| hotwater | `2.6708` | `2.1906` *(4.3s)* | **`2.1841`** *(7.6s)* | `379.9` (RF) | `-0.154` (RF) |
+
+### Controlled experiments (5-fold CV RMSLE)
+
+| Meter | Ridge `log1p` vs native | RF `log1p` vs native | RF keep outliers vs drop train outliers |
+| --- | --- | --- | --- |
+| electricity | **`0.9498`** vs `1.5710` | **`0.9445`** vs `1.1965` | `0.9445` vs `0.9443` |
+| chilledwater | **`1.9132`** vs `2.8503` | **`1.8325`** vs `2.3435` | `1.8325` vs `1.8267` |
+| steam | **`2.3132`** vs `5.2040` | **`2.3308`** vs `3.1010` | `2.3308` vs `2.3329` |
+| hotwater | **`2.1906`** vs `3.5860` | **`2.1841`** vs `2.7805` | `2.1841` vs `2.1952` |
+
+- **`log1p` target wins decisively** on RMSLE and MAE across every meter and both models.
+- **Keeping outliers is confirmed:** dropping `is_outlier` rows from training folds barely changed validation error.
+
+---
+
+## 4. Hyperparameter Tuning and Final Selection
+
+We tuned Ridge (`alpha` from `0.1` to `10,000`) and Random Forest (`max_depth`, `min_samples_leaf`, `max_features`, `n_estimators`) on development buildings only.
+
+| Meter | Ridge default → tuned | RF default → tuned | Selected final model | Final CV RMSLE | Final MAE | Final R² | Saved size |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: |
+| **electricity** | `0.9498` → `0.9492` | `0.9445` → **`0.9288`** | Tuned RF (`depth=12, leaf=50, feat=0.35, trees=150`) | **`0.9288`** | `93.65 kWh` | `0.424` | `3.71 MB` |
+| **chilledwater** | `1.9132` → `1.9080` | **`1.8325`** vs `1.8330` | Default RF (`depth=16, leaf=20, feat=sqrt, trees=100`) | **`1.8325`** | `373.6 ton-hr` | `0.231` | `11.12 MB` |
+| **steam** | `2.3132` → **`2.2916`** | `2.3308` → `2.2938` | Tuned Ridge (`alpha=10,000`, 43 weights) | **`2.2916`** | `16,886 kBTU` | `0.149` | `3.3 KB` |
+| **hotwater** | `2.1906` → `2.1773` | `2.1841` → **`2.1470`** | Tuned RF (`depth=10, leaf=50, feat=sqrt, trees=100`) | **`2.1470`** | `385.1 kBTU` | `-0.245` | `2.23 MB` |
+
+**Why these choices make sense:**
+- Stronger regularization (`alpha=10,000` for Ridge; shallower depth and `min_samples_leaf=50` for RF) stopped models from memorizing training buildings and improved unseen-building scores on `electricity`, `steam`, and `hotwater`.
+- On `chilledwater`, default RF slightly beat every tuned setting, so we kept default RF.
+- On `steam`, Tuned Ridge slightly beat Tuned RF while using only 43 weights.
+
+A quick Fold-0 Actual-vs-Predicted sanity check is saved at `reports/figures/modeling_actual_vs_pred.png`.
+
+---
+
+## 5. Limitations and Hand-off (Steps 06–08)
+
+- **Limitations:** Only one year of data (2016) from 16 US sites. Thermal meters (`chilledwater`, `steam`, `hotwater`) have high zero rates and wide building-to-building spread, making unseen buildings much harder to predict than electricity.
+- **Hand-off artifacts:**
+  - **4 self-contained pipelines** (preprocessing + `log1p`/`expm1` + model): `models/model_meter_{0..3}_*.joblib` (rebuilt via `src.train.fit_and_save_final_models()`).
+  - **Input schema, allowed categories, and CV metrics:** `reports/model_manifest.json`.
+  - **Untouched 290 holdout buildings for Step 06:** `reports/building_split.json`.
+
+---
+
 # Sections 6–7: Model Evaluation and Explainable AI
 
-Draft of Sohaila's part of the final report. Every number below comes directly from `reports/evaluation_results.json`, `reports/evaluation_summary.csv`, `reports/evaluation_worst_buildings.csv`, `reports/xai_importance.csv` and the console output of `run_evaluation.py` / `run_xai.py`.
+Draft of Sohaila's part of the final report. Every number below comes directly from `reports/evaluation_results.json`, `reports/evaluation_summary.csv`, `reports/evaluation_worst_buildings.csv`, `reports/xai_importance.csv` and the console output of `python -m src.evaluate` / `python -m src.explain`.
 
 ---
 
@@ -176,3 +430,40 @@ For each meter, three predictions from the 1,500-row holdout sample were explain
 - **Correlated weather features share the credit.** `air_temperature`, `dew_temperature`, `cdh` and `hdh` carry overlapping information, so SHAP splits the importance between them. No single one of them should be read as "the" cause. For the Ridge model, the linear explainer also treats features as independent.
 - **SHAP explains the model, not the real building.** It shows what the model relies on, which is only as good as the model itself. Given the low accuracy for chilled water, steam and hot water (section 6), these explanations should be read as "what the model uses", not as proven causes of energy use.
 - **Sampling:** the importances come from 1,500 rows per meter and are approximate. The ranking of the first few features is reliable, but small differences (for example 7.2% vs 6.0%) are not.
+
+---
+
+# Step 08 – Streamlit Application & Deployment
+
+## Objective
+
+Develop an interactive Streamlit dashboard to present the energy meter forecasting results and allow users to explore 24-hour energy consumption forecasts.
+
+## Implemented Features
+
+- Built a Streamlit application for energy meter forecasting (`app/streamlit_app.py`).
+- Added user inputs for selecting meter type, site, building use, and forecast settings.
+- Integrated the forecasting service (`app/forecast_service.py`) with the application.
+- Added support for loading trained model pipelines from the `models/` directory.
+- Implemented a clearly labeled demo fallback when trained models are unavailable.
+- Integrated evaluation results, 80% uncertainty bands, SHAP feature importance, and project reports from the `reports/` directory.
+- Added forecast visualization, counterfactual CSV replay, and reporting sections.
+
+## Integration with Other Steps
+
+- **Step 04:** Uses the feature engineering pipeline to prepare forecast input data.
+- **Step 05:** Loads trained forecasting models (`models/model_meter_{0..3}_*.joblib`) and `reports/model_manifest.json`.
+- **Step 06:** Loads holdout evaluation metrics and uncertainty intervals from `reports/evaluation_results.json`.
+- **Step 07:** Displays SHAP feature importance from `reports/xai_summary.json` and figures in `reports/figures/`.
+
+## How to Run
+
+From the repository root:
+
+```bash
+streamlit run app/streamlit_app.py
+```
+
+## Status
+
+The Streamlit application has been implemented and tested locally.

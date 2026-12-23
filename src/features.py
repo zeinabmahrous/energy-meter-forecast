@@ -43,7 +43,7 @@ FEATURE_CHANGELOG: list[dict[str, str]] = [
     {
         "feature": "year_built, floor_count (+ _missing flags)",
         "action": "Kept (after ablation)",
-        "reason": "Initially tested dropping them due to 53.4%/75.5% missingness, but 5-fold GroupKFold ablation showed dropping them degraded RMSLE (+0.055 hotwater, +0.050 steam); trees exploit non-null values and missingness natively.",
+        "reason": "Initially tested dropping them due to 53.4%/75.5% missingness, but 5-fold GroupKFold Ridge ablation showed keeping them improved 3 of 4 meters (especially hotwater -0.065 RMSLE and electricity -0.007).",
     },
     {
         "feature": "wind_direction",

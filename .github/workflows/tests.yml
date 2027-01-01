@@ -13,12 +13,19 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.11"
+          cache: pip
 
-      # Only what the tests import. The notebooks need the full requirements.txt,
-      # but CI does not run them, so this stays fast.
-      - name: Install test dependencies
-        run: pip install numpy pandas scikit-learn pytest
+      # The pinned requirements are installed on purpose: CI must test the same
+      # versions the team trains on, and the app tests need streamlit + plotly.
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest ruff
+
+      - name: Lint
+        run: ruff check .
 
       - name: Run tests
-        run: pytest -q
+        run: pytest

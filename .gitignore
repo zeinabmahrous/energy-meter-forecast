@@ -6,12 +6,21 @@ data/processed/*
 models/*.pkl
 models/*.joblib
 models/*.txt
+# ...except the four pipelines the public demo loads, so the deployed app runs
+# the real model instead of the demo fallback. Listed one by one on purpose:
+# nothing else in models/ may be committed.
+!models/model_meter_0_electricity.joblib
+!models/model_meter_1_chilledwater.joblib
+!models/model_meter_2_steam.joblib
+!models/model_meter_3_hotwater.joblib
 
 .venv/
 venv/
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
 .env
 .DS_Store
 *.log

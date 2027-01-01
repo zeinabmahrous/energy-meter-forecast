@@ -1,0 +1,41 @@
+[project]
+name = "energy-meter-forecast"
+version = "1.0.0"
+description = "Hourly building energy forecasting on the ASHRAE Great Energy Predictor III data, with a Streamlit dashboard."
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+readme = "README.md"
+dependencies = [
+    "pandas==2.2.3",
+    "numpy==2.1.3",
+    "scikit-learn==1.5.2",
+    "matplotlib==3.9.2",
+    "seaborn==0.13.2",
+    "shap==0.46.0",
+    "streamlit==1.40.1",
+    "pyarrow==17.0.0",
+    "plotly==5.24.1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+# Notebooks are documents, not source: their outputs are stripped and their
+# exploratory one-liners (semicolons, imports mid-cell) are deliberate.
+target-version = "py311"
+line-length = 110
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+# These modules insert the repository root on sys.path (and switch matplotlib
+# to the Agg backend) before importing project code, so imports are not at the
+# top of the file by design.
+"src/evaluate.py" = ["E402"]
+"src/explain.py" = ["E402"]
+"src/holdout.py" = ["E402"]
+"tests/*" = ["E402"]

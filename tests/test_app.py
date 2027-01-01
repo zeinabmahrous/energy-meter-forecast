@@ -8,10 +8,10 @@ demo forecaster and to "not found" messages, so they also run in CI.
 """
 from __future__ import annotations
 
+import json
 import sys
 import tempfile
 import unittest
-from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -40,7 +40,7 @@ from app.forecast_service import (  # noqa: E402
     predict_hour,
 )
 
-# The 25 columns Omar's pipelines expect (reports/model_manifest.json).
+# The 25 columns the saved pipelines expect (reports/model_manifest.json).
 MODEL_COLUMNS = [
     "site_id", "primary_use", "year_built", "floor_count", "year_built_missing",
     "floor_count_missing", "air_temperature", "cloud_coverage", "dew_temperature",
@@ -169,6 +169,12 @@ class TestForecastService(unittest.TestCase):
                 out = loader(meter)
                 self.assertTrue(out is None or isinstance(out, dict))
 
+    def test_app_feature_columns_match_the_trained_model_manifest(self):
+        """The dashboard and the saved pipelines must agree on the input schema."""
+        manifest = json.loads((ROOT / "reports" / "model_manifest.json").read_text(encoding="utf-8"))
+        for meter, entry in manifest["meters"].items():
+            self.assertEqual(sorted(entry["feature_columns"]), sorted(MODEL_COLUMNS), meter)
+
     def test_inspect_artifacts_handles_an_empty_project_folder(self):
         with tempfile.TemporaryDirectory() as empty_dir:
             found = inspect_artifacts(Path(empty_dir))
@@ -186,7 +192,7 @@ except Exception:  # pragma: no cover - streamlit not installed
     HAS_STREAMLIT = False
 
 APP_FILE = str(ROOT / "app" / "streamlit_app.py")
-PAGES = ["Main", "Team", "Forecast", "Reports"]
+PAGES = ["Overview", "Team", "Forecast", "Reports"]
 
 
 @unittest.skipUnless(HAS_STREAMLIT, "streamlit is not installed")
@@ -198,7 +204,7 @@ class TestStreamlitAppSmoke(unittest.TestCase):
             at.sidebar.radio[0].set_value(page).run()
             self.assertEqual(len(at.exception), 0, f"{page}: {[e.value for e in at.exception]}")
 
-    def test_what_if_page_was_removed(self):
+    def test_navigation_pages_are_the_four_dashboard_pages(self):
         at = AppTest.from_file(APP_FILE, default_timeout=60).run()
         self.assertEqual(list(at.sidebar.radio[0].options), PAGES)
 

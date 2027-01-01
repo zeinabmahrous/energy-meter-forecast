@@ -1,6 +1,6 @@
 # Sections 1-3: problem, data and exploratory analysis
 
-Draft of Zeinab's part of the final report. Every number here is produced by the notebooks; if a
+Sections 1-3 of the final report. Every number here is produced by the notebooks; if a
 number changes, the notebook changed first.
 
 ## 1. Problem and research question

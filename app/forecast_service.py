@@ -278,7 +278,7 @@ def build_24h_feature_frame(inputs: dict[str, Any]) -> pd.DataFrame:
 
 
 # --------------------------------------------------------------------------- #
-# Loading Omar's trained pipelines (models/model_meter_{0..3}_*.joblib)
+# Loading the trained pipelines (models/model_meter_{0..3}_*.joblib)
 # --------------------------------------------------------------------------- #
 METER_FILES: dict[str, str] = {
     "Electricity": "model_meter_0_electricity.joblib",
@@ -324,7 +324,7 @@ def _try_predict_with_saved_model(
 ) -> np.ndarray | None:
     """Predict with a saved pipeline.
 
-    Omar's pipelines already apply expm1 internally (TransformedTargetRegressor),
+    The saved pipelines already apply expm1 internally (TransformedTargetRegressor),
     so no second inverse transform is applied here.
     """
     try:
@@ -341,7 +341,7 @@ def _try_predict_with_saved_model(
 
 
 # --------------------------------------------------------------------------- #
-# Team reports: Omar's manifest, Sohaila's evaluation and SHAP summaries
+# Saved reports: model manifest, holdout evaluation and SHAP summaries
 # --------------------------------------------------------------------------- #
 MANIFEST_PATH = REPORTS_DIR / "model_manifest.json"
 EVAL_PATH = REPORTS_DIR / "evaluation_results.json"
@@ -365,7 +365,7 @@ def _read_json(path: Path) -> dict | None:
 
 
 def load_meter_info(meter: str) -> dict[str, Any] | None:
-    """Allowed sites/uses and CV scores for a meter, from Omar's manifest."""
+    """Allowed sites/uses and CV scores for a meter, from reports/model_manifest.json."""
     data = _read_json(MANIFEST_PATH)
     if not data:
         return None
@@ -384,7 +384,7 @@ def load_meter_info(meter: str) -> dict[str, Any] | None:
 
 
 def load_holdout_info(meter: str) -> dict[str, Any] | None:
-    """Final test results on the held-out buildings (Sohaila's evaluation)."""
+    """Final test results on the held-out buildings (reports/evaluation_results.json)."""
     data = _read_json(EVAL_PATH)
     if not data:
         return None
@@ -402,7 +402,7 @@ def load_holdout_info(meter: str) -> dict[str, Any] | None:
 
 
 def load_shap_shares(meter: str, top: int = 8) -> dict[str, float] | None:
-    """Share of total SHAP importance per feature (Sohaila's XAI), largest first."""
+    """Share of total SHAP importance per feature (reports/xai_summary.json), largest first."""
     data = _read_json(XAI_PATH)
     if not data:
         return None

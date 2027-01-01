@@ -1,6 +1,6 @@
 # Sections 4–5: Preprocessing and Modelling
 
-Draft of Omar's part of the final report. Every number below comes directly from `reports/building_split.json`, `reports/feature_ablation.json`, `reports/modeling_baseline_comparison.json`, `reports/tuning_results.json`, and `reports/model_manifest.json`.
+Sections 4-5 of the final report. Every number below comes directly from `reports/building_split.json`, `reports/feature_ablation.json`, `reports/modeling_baseline_comparison.json`, `reports/tuning_results.json`, and `reports/model_manifest.json`.
 
 ---
 

@@ -6,8 +6,7 @@ Combined end-to-end report covering Steps 01–08: Problem Definition & Data Und
 
 # Sections 1-3: problem, data and exploratory analysis
 
-Draft of Zeinab's part of the final report. Every number here is produced by the notebooks; if a
-number changes, the notebook changed first.
+Every number here is produced by the notebooks; if a number changes, the notebook changed first.
 
 ## 1. Problem and research question
 
@@ -95,8 +94,7 @@ fraction of the cooling response.
 These are the numbers after the weather was aligned to local time. Before the shift the same
 measurement gave 2.31x for chilled water: a 4-to-7 hour clock error flattens a real physical
 relationship into a weak one, without ever producing an error message. That gap is the clearest
-evidence in the project that the alignment decision mattered, and it is worth one sentence in the
-presentation.
+evidence in the project that the alignment decision mattered.
 
 **The daily shape moves with the season.** Hour of day alone does not describe a day: the hourly
 profile shifts across months, so hour must be crossed with month or day of year.
@@ -122,8 +120,8 @@ sites, so they cannot be interpolated and must be declared as missing.
 
 ## 6. Limitations
 
-One year of data, so nothing here speaks to year-to-year variation. No model, so no accuracy claim
-yet. The data is American, while the motivation is Egyptian: no conclusion transfers to Egyptian
+One year of data, so nothing here speaks to year-to-year variation. No accuracy claim is made in
+this section; the scores belong to sections 4-7. The data is American, while the motivation is Egyptian: no conclusion transfers to Egyptian
 building stock or tariffs. Weather is a site-level proxy, not building microclimate. Metadata is
 too incomplete for conclusions that depend on floor count or year built. The outlier flag and the
 outage rule are both judgement calls with stated sensitivity. And the temperature response is
@@ -141,7 +139,7 @@ and therefore leaks the future.
 
 # Sections 4–5: Preprocessing and Modelling
 
-Draft of Omar's part of the final report. Every number below comes directly from `reports/building_split.json`, `reports/feature_ablation.json`, `reports/modeling_baseline_comparison.json`, `reports/tuning_results.json`, and `reports/model_manifest.json`.
+Every number below comes directly from `reports/building_split.json`, `reports/feature_ablation.json`, `reports/modeling_baseline_comparison.json`, `reports/tuning_results.json`, and `reports/model_manifest.json`.
 
 ---
 
@@ -254,7 +252,7 @@ A quick Fold-0 Actual-vs-Predicted sanity check is saved at `reports/figures/mod
 
 # Sections 6–7: Model Evaluation and Explainable AI
 
-Draft of Sohaila's part of the final report. Every number below comes directly from `reports/evaluation_results.json`, `reports/evaluation_summary.csv`, `reports/evaluation_worst_buildings.csv`, `reports/xai_importance.csv` and the console output of `python -m src.evaluate` / `python -m src.explain`.
+Every number below comes directly from `reports/evaluation_results.json`, `reports/evaluation_summary.csv`, `reports/evaluation_worst_buildings.csv`, `reports/xai_importance.csv` and the console output of `python -m src.evaluate` / `python -m src.explain`.
 
 ---
 
@@ -466,4 +464,5 @@ streamlit run app/streamlit_app.py
 
 ## Status
 
-The Streamlit application has been implemented and tested locally.
+The application is implemented and covered by three Streamlit `AppTest` smoke tests that render
+every page (`tests/test_app.py`), so a broken page fails CI instead of the demo.

@@ -43,7 +43,8 @@ TEXT, MUTED = DARK, "#6b6760"
 EMERALD, AMBER, ROSE, LOWER = "#d9a300", DARK, "#dc4c4c", "#15803d"
 CHEAP_BLUE = "#0284c7"
 
-HERO_IMAGE = Path(__file__).resolve().parent / "assets" / "hero.jpg"
+# A real screenshot of the running dashboard, committed at app/assets/screenshot.png.
+SCREENSHOT = Path(__file__).resolve().parent / "assets" / "screenshot.png"
 
 TEAM_MEMBERS = [
     {
@@ -68,7 +69,7 @@ TEAM_MEMBERS = [
     },
 ]
 
-PAGES = ["Main", "Team", "Forecast", "Reports"]
+PAGES = ["Overview", "Team", "Forecast", "Reports"]
 
 
 @st.cache_data(ttl=60)
@@ -79,6 +80,15 @@ def cached_artifacts() -> dict:
 @st.cache_data(ttl=60)
 def cached_markdown(path_str: str) -> str:
     return Path(path_str).read_text(encoding="utf-8")
+
+
+@st.cache_data(ttl=300)
+def cached_eval_table() -> pd.DataFrame | None:
+    """Holdout scores, straight from the file Step 06 wrote."""
+    path = ROOT / "reports" / "evaluation_summary.csv"
+    if not path.exists():
+        return None
+    return pd.read_csv(path)
 
 
 @st.cache_data(show_spinner=False)
@@ -112,7 +122,15 @@ def inject_css() -> None:
             width: 100%; margin: 0; padding: 6px 10px; border: 1px solid {YELLOW};
             text-transform: uppercase; letter-spacing: 0.1em;
         }}
-        [data-testid="stSidebar"] [role="radiogroup"] label > div:first-child {{ display: none; }}
+        [data-testid="stSidebar"] [role="radiogroup"] label > div:first-child,
+        [data-testid="stSidebar"] [data-baseweb="radio"] > div:first-child {{ display: none; }}
+        /* Streamlit paints the expander header with the light secondary background,
+           which leaves the cream sidebar text unreadable on it. Keep the header on
+           the dark sidebar instead. */
+        [data-testid="stSidebar"] [data-testid="stExpander"] summary,
+        [data-testid="stSidebar"] [data-testid="stExpander"] details > summary {{
+            background: transparent;
+        }}
         [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {{ background: {YELLOW}; }}
         [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) p {{
             color: {DARK}; font-weight: 700;
@@ -152,7 +170,7 @@ def sidebar_inputs() -> tuple[dict, dict]:
         st.header("🏢 Building")
         inputs["meter"] = st.selectbox("Meter type", list(METER_SPECS.keys()))
 
-        # Each trained model only knows certain sites and building uses (Omar's manifest).
+        # Each trained model only knows certain sites and building uses (reports/model_manifest.json).
         info = load_meter_info(inputs["meter"])
         uses = [u for u in PRIMARY_USES if info is None or u in info["uses"]]
         sites = list(range(16)) if info is None else list(info["sites"])
@@ -506,19 +524,28 @@ def summary_text(result: ForecastResult, inputs: dict, kpis: dict) -> str:
 def render_model_banner(result: ForecastResult) -> None:
     if result.is_demo:
         st.warning(
-            "**Demo value, not a real prediction.** "
-            "No final trained model is connected yet; place trained `.joblib` pipelines in `models/` to plug in the real model.",
+            "**Demo mode: these are illustrative values, not model output.** "
+            "The trained pipelines are not present in this deployment. Run the app from a clone "
+            "with `models/` populated to get real predictions.",
             icon="🧪",
         )
     else:
         st.success(f"**Live Model Connected:** {result.model_label}", icon="✅")
 
 
-def main_page(artifacts: dict) -> None:
-    if HERO_IMAGE.exists():
-        st.image(str(HERO_IMAGE), use_container_width=True)
-    else:
-        st.markdown('<div class="hero"></div>', unsafe_allow_html=True)
+def team_page() -> None:
+    st.markdown('<h1 class="page-title">Team</h1>', unsafe_allow_html=True)
+    columns = st.columns(2)
+    for i, member in enumerate(TEAM_MEMBERS):
+        with columns[i % 2]:
+            st.metric(member["scope"], member["name"], member["status"])
+
+
+def main_page() -> None:
+    # A real screenshot of the running app, when one is committed. No stock art:
+    # a placeholder banner looks worse than none.
+    if SCREENSHOT.exists():
+        st.image(str(SCREENSHOT), use_container_width=True)
     st.markdown('<h1 class="page-title">⚡ Energy Meter Forecast</h1>', unsafe_allow_html=True)
     st.write(
         "Forecasting hourly building energy consumption across four meter types and explaining "
@@ -558,20 +585,37 @@ def main_page(artifacts: dict) -> None:
         column.markdown(f"**{title}**")
         column.write(text)
 
-    st.subheader("Pipeline integration status")
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Cleaning & EDA", "Ready" if artifacts["has_eda_findings"] else "Pending merge", f"{artifacts['figure_count']} figures")
-    c2.metric("Feature Schema", "Aligned", "25 features")
-    c3.metric("Trained Models", "Connected" if artifacts["has_trained_model"] else "Demo fallback", f"{len(artifacts['model_files'])} files")
-    c4.metric("Dashboard & Deploy", "Active", "Streamlit + Docker")
-
-
-def team_page() -> None:
-    st.markdown('<h1 class="page-title">Team</h1>', unsafe_allow_html=True)
-    columns = st.columns(2)
-    for i, member in enumerate(TEAM_MEMBERS):
-        with columns[i % 2]:
-            st.metric(member["scope"], member["name"], member["status"])
+    st.subheader("What the models actually score")
+    table = cached_eval_table()
+    if table is None:
+        st.info("`reports/evaluation_summary.csv` is not present in this deployment.")
+    else:
+        shown = table.rename(
+            columns={
+                "meter": "Meter",
+                "model": "Model",
+                "holdout_RMSLE": "RMSLE (holdout)",
+                "holdout_MAE": "MAE",
+                "holdout_R2": "R2",
+                "within_factor_2": "Within 2x",
+            }
+        )[["Meter", "Model", "RMSLE (holdout)", "MAE", "R2", "Within 2x"]]
+        shown["RMSLE (holdout)"] = shown["RMSLE (holdout)"].round(3)
+        shown["MAE"] = shown["MAE"].round(1)
+        shown["R2"] = shown["R2"].round(3)
+        shown["Within 2x"] = (shown["Within 2x"] * 100).round(1).astype(str) + "%"
+        st.dataframe(shown, hide_index=True, use_container_width=True)
+        best = table.loc[table["meter"] == "electricity", "within_factor_2"]
+        lead = f"{best.iloc[0] * 100:.0f}% of electricity estimates" if len(best) else "Most estimates"
+        st.caption(
+            "Scored on 290 buildings the models never saw. Per-building breakdown, error "
+            "analysis and SHAP are on the Reports page and in `reports/final_report.md`."
+        )
+        st.warning(
+            f"{lead} land within a factor of 2, which makes electricity usable. Chilled water, "
+            "steam and hot water have R2 near zero: read those as an order of magnitude only.",
+            icon="⚠️",
+        )
 
 
 _ARCHETYPE_SVGS: dict[str, str] = {
@@ -624,7 +668,7 @@ def forecast_page(inputs: dict, economics: dict) -> None:
     hour_pred = predict_hour(inputs)
     render_model_banner(result)
 
-    # Accuracy note: final test on held-out buildings (Sohaila), CV scores as fallback (Omar).
+    # Accuracy note: holdout scores from Step 06, cross-validation scores from Step 05 as fallback.
     holdout = load_holdout_info(inputs["meter"])
     info = load_meter_info(inputs["meter"])
     if not result.is_demo:
@@ -817,10 +861,7 @@ def reports_page(artifacts: dict) -> None:
         top_figs = artifacts["top_figures"]
         deep_figs = artifacts["deep_figures"]
         if not top_figs and not deep_figs:
-            st.info(
-                "No figures found on this branch yet. Once `main` (EDA figures) or Step 06 evaluation "
-                "plots are merged into `reports/figures/`, they will appear here automatically."
-            )
+            st.info("No figures found in `reports/figures/` for this deployment.")
         else:
             if top_figs:
                 groups = {
@@ -869,44 +910,45 @@ def reports_page(artifacts: dict) -> None:
         if eda_path.exists():
             st.markdown(cached_markdown(str(eda_path)))
         else:
-            st.info("`reports/eda_findings.md` is on `main` — merge `main` into this branch to view it here.")
+            st.info("`reports/eda_findings.md` is missing from this deployment.")
 
     with tab_data:
         data_rep_path = ROOT / "reports" / "data_report.md"
         if data_rep_path.exists():
             st.markdown(cached_markdown(str(data_rep_path)))
         else:
-            st.info("`reports/data_report.md` is on `main` — merge `main` into this branch to view it here.")
+            st.info("`reports/data_report.md` is missing from this deployment.")
 
     with tab_model:
         model_rep_path = ROOT / "reports" / "report_04_05.md"
         if model_rep_path.exists():
             st.markdown(cached_markdown(str(model_rep_path)))
         else:
-            st.info("`reports/report_04_05.md` is on `main` — merge `main` into this branch to view it here.")
+            st.info("`reports/report_04_05.md` is missing from this deployment.")
 
     with tab_eval:
         eval_rep_path = ROOT / "reports" / "report_06_07.md"
         if eval_rep_path.exists():
             st.markdown(cached_markdown(str(eval_rep_path)))
         else:
-            st.info("`reports/report_06_07.md` is not on this branch yet (Sohaila's pull request).")
+            st.info("`reports/report_06_07.md` is missing from this deployment.")
 
 
 def main() -> None:
     inject_css()
     page = st.sidebar.radio("Navigation", PAGES, label_visibility="collapsed")
-    inputs, economics = sidebar_inputs()
     artifacts = cached_artifacts()
 
     number = f'<div class="page-number">{PAGES.index(page):02d}</div>'
     st.markdown(number, unsafe_allow_html=True)
 
-    if page == "Main":
-        main_page(artifacts)
+    if page == "Overview":
+        main_page()
     elif page == "Team":
         team_page()
     elif page == "Forecast":
+        # The building controls only mean something on the forecast page.
+        inputs, economics = sidebar_inputs()
         forecast_page(inputs, economics)
     else:
         reports_page(artifacts)

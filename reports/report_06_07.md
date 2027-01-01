@@ -1,6 +1,6 @@
 # Sections 6–7: Model Evaluation and Explainable AI
 
-Draft of Sohaila's part of the final report. Every number below comes directly from `reports/evaluation_results.json`, `reports/evaluation_summary.csv`, `reports/evaluation_worst_buildings.csv`, `reports/xai_importance.csv` and the console output of `python -m src.evaluate` / `python -m src.explain`.
+Sections 6-7 of the final report. Every number below comes directly from `reports/evaluation_results.json`, `reports/evaluation_summary.csv`, `reports/evaluation_worst_buildings.csv`, `reports/xai_importance.csv` and the console output of `python -m src.evaluate` / `python -m src.explain`.
 
 ---
 
